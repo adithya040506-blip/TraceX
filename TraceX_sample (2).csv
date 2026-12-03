@@ -1,0 +1,8 @@
+timestamp,ip,domain,event,path,user
+2026-12-03 10:01:00,192.0.2.10,,connection_attempt,/var/log/network,analyst
+2026-12-03 10:02:00,198.51.100.23,example.test,connection_attempt,/var/log/network,analyst
+2026-12-03 10:03:00,203.0.113.8,,login failed,/var/log/auth,guest
+2026-12-03 10:04:00,203.0.113.8,,login failed,/var/log/auth,guest
+2026-12-03 10:05:00,203.0.113.8,,login failed,/var/log/auth,guest
+2026-12-03 10:06:00,203.0.113.9,,process started,C:\Users\Public\Startup\update.exe,system
+2026-12-03 10:07:00,203.0.113.10,,normal login,/home/user,student

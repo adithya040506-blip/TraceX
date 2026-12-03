@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TraceX | Cyber Triage</title>
+<style>
+:root{
+ --bg:#070d18;--panel:#0f1a2b;--panel2:#14243a;--line:#263b56;
+ --text:#edf5ff;--muted:#91a6c2;--cyan:#53e0ef;--red:#ff6b83;
+ --yellow:#ffd166;--green:#54dfaa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:
+ radial-gradient(circle at 80% 0%,rgba(40,150,190,.15),transparent 35%),
+ radial-gradient(circle at 10% 40%,rgba(20,90,150,.10),transparent 30%),var(--bg);
+ color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button{border:0;border-radius:9px;padding:11px 17px;background:linear-gradient(135deg,#63e5ed,#39bcd3);color:#06131b;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(55,195,215,.18);transition:.15s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.secondary{background:#182a42;color:var(--text);border:1px solid #304763;box-shadow:none}
+.hidden{display:none!important}
+header{height:72px;padding:0 34px;background:rgba(8,17,30,.92);border-bottom:1px solid rgba(83,224,239,.2);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:22px;font-weight:800;letter-spacing:1px}.brand span,.cyan{color:var(--cyan)}
+.tag{color:var(--muted);font-size:10px;letter-spacing:1.2px;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:238px 1fr;min-height:calc(100vh - 72px)}
+aside{background:rgba(8,17,30,.85);border-right:1px solid rgba(83,224,239,.12);padding:25px 15px}
+aside:before{content:"WORKSPACE MENU";display:block;color:#607995;font-size:10px;font-weight:800;letter-spacing:1.8px;padding:0 13px 13px}
+.nav{padding:13px 15px;margin:6px 0;border:1px solid transparent;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s}
+.nav:hover,.nav.active{background:rgba(83,224,239,.08);border-color:rgba(83,224,239,.2);color:var(--cyan)}
+.nav.active{box-shadow:inset 3px 0 0 var(--cyan)}
+main{padding:34px 38px;max-width:1600px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:26px}
+h1{font-size:28px;font-weight:750;letter-spacing:-.5px;margin:0 0 5px}
+h2{font-size:15px;margin:0 0 15px}.sub{color:#94a8c1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}
+.card,.panel{background:linear-gradient(145deg,rgba(19,35,57,.98),rgba(12,24,41,.98));border:1px solid rgba(100,145,185,.2);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.card{padding:20px;transition:.2s}.card:hover{transform:translateY(-3px);border-color:rgba(83,224,239,.4)}
+.metric{font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:8px}
+.label{color:#8fa5c0;font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.columns{display:grid;grid-template-columns:1.15fr .85fr;gap:17px}.panel{padding:21px;margin-bottom:17px}
+input,textarea,select{background:#091525;border:1px solid #2b405b;border-radius:9px;color:var(--text);padding:10px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(83,224,239,.08)}
+.upload{background:rgba(7,17,31,.55);border:1px dashed #42627f;border-radius:12px;padding:30px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12px}.tablewrap{overflow:auto}
+th{color:#8fa5c0;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid rgba(92,124,160,.16);vertical-align:top}
+tbody tr:hover{background:rgba(83,224,239,.035)}
+.pill{padding:4px 9px;border-radius:6px;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;display:inline-block}
+.high{color:#ff91a2;background:rgba(255,100,124,.13);border:1px solid rgba(255,100,124,.2)}
+.medium{color:#ffd978;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.18)}
+.low{color:#69e7b7;background:rgba(83,214,160,.12);border:1px solid rgba(83,214,160,.18)}
+.event{border-left:2px solid var(--cyan);padding:3px 0 17px 17px;margin-left:7px}
+.notice{color:#8198b5;font-size:11px;line-height:1.65}.hash{color:#64deeb;font-size:10px;word-break:break-all}
+select{padding:6px}
+#loginOverlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(4,10,19,.96);backdrop-filter:blur(10px)}
+.login-card{width:min(390px,calc(100vw - 36px));padding:32px;border:1px solid rgba(83,224,239,.3);border-radius:16px;background:linear-gradient(145deg,#12233a,#0b1728);box-shadow:0 25px 80px rgba(0,0,0,.55)}
+.login-logo{font-size:25px;font-weight:800;letter-spacing:1px}.login-logo span{color:var(--cyan)}
+.login-sub{color:#91a6c2;font-size:11px;margin:5px 0 25px;letter-spacing:1px}
+.login-card label{display:block;color:#91a6c2;font-size:12px;margin-top:14px}
+.login-card input{width:100%;margin-top:6px}
+.login-error{color:#ff8b9d;font-size:12px;min-height:18px;margin-top:8px}
+.login-note{color:#7088a5;font-size:10px;line-height:1.5;margin-top:18px}
+@media(max-width:850px){header{height:62px;padding:0 16px}.layout{grid-template-columns:1fr}aside{padding:9px 10px;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow:auto}aside:before{display:none}.nav{white-space:nowrap;padding:10px 12px;margin:2px}main{padding:22px 16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
+@media(max-width:520px){.grid{gap:9px}.card{padding:14px}.metric{font-size:25px}h1{font-size:23px}.tag{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">TRACE<span>X</span></div>
+    <div class="login-sub">CYBER TRIAGE · INVESTIGATOR SIGN IN</div>
+    <label for="loginUser">Username</label>
+    <input id="loginUser" autocomplete="username" placeholder="Enter username">
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password">
+    <div id="loginError" class="login-error"></div>
+    <button style="width:100%;margin-top:8px" onclick="tracexLogin()">Sign in</button>
+    <div class="login-note">Demo authentication for the college prototype.<br>Demo credentials: <b>admin</b> / <b>admin123</b></div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">TRACE<span>X</span> <span style="color:#91a6c2;font-size:12px;font-weight:500"> / CYBER TRIAGE</span></div>
+  <div class="tag" id="headerTag">INVESTIGATOR WORKSPACE · DEMO</div>
+</header>
+
+<div class="layout">
+<aside>
+  <div class="nav active" data-page="overview">▦ &nbsp; Overview</div>
+  <div class="nav" data-page="evidence">▤ &nbsp; Evidence</div>
+  <div class="nav" data-page="findings">⌕ &nbsp; Findings</div>
+  <div class="nav" data-page="timeline">◷ &nbsp; Timeline</div>
+  <div class="nav" data-page="reports">⇩ &nbsp; Reports</div>
+  <div style="margin-top:24px;padding:12px;color:#607995;font-size:10px;line-height:1.6">LOCAL PROTOTYPE<br>RULE-BASED TRIAGE</div>
+</aside>
+
+<main>
+<section id="overview">
+<div class="top"><div><h1>Investigation dashboard</h1><div class="sub">Monitor evidence, triage alerts and review suspicious activity.</div></div><button onclick="newCase()">＋ New investigation</button></div>
+<div class="panel"><div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap"><div><div class="label">ACTIVE CASE</div><h2 id="caseTitle" style="margin:4px 0">CASE-001 · Sample investigation</h2><div class="sub" id="caseMeta">Examiner: Demo Analyst · Status: Open</div></div><span class="pill low">LOCAL DEMO</span></div></div>
+<div class="grid">
+<div class="card"><div class="label">Evidence files</div><div class="metric" id="evidenceCount">0</div></div>
+<div class="card"><div class="label">Total findings</div><div class="metric" id="findingCount">0</div></div>
+<div class="card"><div class="label">High priority</div><div class="metric" id="highCount">0</div></div>
+<div class="card"><div class="label">Needs review</div><div class="metric" id="reviewCount">0</div></div>
+</div>
+<div class="columns"><div class="panel"><h2>Recent findings</h2><div id="recent">Upload a sample CSV to begin analysis.</div></div><div class="panel"><h2>Priority distribution</h2><div id="distribution" class="sub">No findings yet.</div><p class="notice">Scores are rule-based triage hints, not proof of malicious activity.</p></div></div>
+</section>
+
+<section id="evidence" class="hidden">
+<div class="top"><div><h1>Evidence manager</h1><div class="sub">Import a CSV log export. The original file is read locally and not modified.</div></div></div>
+<div class="panel"><h2>Import evidence</h2><div class="upload"><p>Choose a CSV evidence export</p><input type="file" id="fileInput" accept=".csv,text/csv"><br><button style="margin-top:8px" onclick="document.getElementById('fileInput').click()">Choose CSV file</button><div class="notice">Suggested columns: timestamp, ip, domain, event, path, user. Small CSV files recommended.</div></div><div id="uploadStatus" class="notice">No evidence imported.</div></div>
+<div class="panel"><h2>Evidence inventory</h2><div class="tablewrap"><table><thead><tr><th>File</th><th>Size</th><th>Imported</th><th>SHA-256</th><th>Integrity</th></tr></thead><tbody id="evidenceRows"><tr><td colspan="5" class="sub">No evidence files.</td></tr></tbody></table></div></div>
+</section>
+
+<section id="findings" class="hidden">
+<div class="top"><div><h1>Analysis findings</h1><div class="sub">Searchable alerts generated by transparent demo rules.</div></div><input id="search" placeholder="Search findings..." style="max-width:250px;margin:0" oninput="renderFindings()"></div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>Priority</th><th>Score</th><th>Finding / reason</th><th>Evidence source</th><th>Timestamp</th><th>Review</th></tr></thead><tbody id="findingRows"><tr><td colspan="6" class="sub">No findings yet.</td></tr></tbody></table></div></div>
+</section>
+
+<section id="timeline" class="hidden">
+<div class="top"><div><h1>Event timeline</h1><div class="sub">Chronological view of flagged events.</div></div></div>
+<div class="panel" id="timelineItems">No events yet.</div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="top"><div><h1>Report centre</h1><div class="sub">Export the current investigation findings.</div></div></div>
+<div class="panel"><h2>Generate report</h2><p class="sub">Exports include case metadata, evidence hashes, findings, score explanations and limitations.</p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button onclick="exportJSON()">Download JSON</button><button class="secondary" onclick="exportCSV()">Download CSV</button></div><p class="notice">This prototype generates JSON and CSV reports from the findings currently displayed.</p></div>
+<div class="panel"><h2>Method and limitations</h2><p class="sub">This demo parses CSV records only and uses a small synthetic IOC list reserved for testing. It does not analyze RAW disk images, execute files, contact external networks or make autonomous forensic conclusions. All alerts require human verification.</p></div>
+</section>
+</main></div>
+
+<script>
+let currentCase={id:"CASE-001",title:"Sample investigation",examiner:"Demo Analyst"};
+let evidence=[],findings=[],events=[];
+const demoIOCs=["192.0.2.10","198.51.100.23"];
+
+function tracexLogin(){
+  const user=document.getElementById("loginUser").value.trim();
+  const pass=document.getElementById("loginPass").value;
+  const error=document.getElementById("loginError");
+  if(user==="admin" && pass==="admin123"){
+    sessionStorage.setItem("tracex_logged_in","1");
+    sessionStorage.setItem("tracex_user",user);
+    document.getElementById("loginOverlay").classList.add("hidden");
+    document.getElementById("headerTag").textContent="SIGNED IN · "+user.toUpperCase();
+  }else{
+    error.textContent="Invalid credentials. Use admin / admin123.";
+  }
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  if(sessionStorage.getItem("tracex_logged_in")==="1"){
+    document.getElementById("loginOverlay").classList.add("hidden");
+    document.getElementById("headerTag").textContent="SIGNED IN · "+(sessionStorage.getItem("tracex_user")||"ADMIN").toUpperCase();
+  }
+});
+
+function newCase(){
+ let title=prompt("Investigation title:");
+ if(!title)return;
+ let examiner=prompt("Examiner/team name:","Demo Analyst")||"Not specified";
+ currentCase={id:"CASE-"+Date.now().toString().slice(-6),title,examiner};
+ evidence=[];findings=[];events=[];
+ document.getElementById("caseTitle").textContent=currentCase.id+" · "+title;
+ document.getElementById("caseMeta").textContent="Examiner: "+examiner+" · Status: Open";
+ renderAll();alert("Investigation created.");
+}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{
+ document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+ n.classList.add("active");
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(n.dataset.page).classList.remove("hidden");
+});
+
+function parseCSV(text){
+ let rows=[],row=[],cell="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  let c=text[i];
+  if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}
+  else if(c===','&&!quoted){row.push(cell);cell="";}
+  else if((c==='\n'||c==='\r')&&!quoted){
+   if(c==='\r'&&text[i+1]==='\n')i++;
+   row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";
+  }else cell+=c;
+ }
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ if(rows.length<2)throw Error("CSV needs a header row and at least one data row.");
+ let headers=rows.shift().map(h=>h.trim().toLowerCase());
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])));
+}
+async function sha256(buffer){
+ let digest=await crypto.subtle.digest("SHA-256",buffer);
+ return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+document.getElementById("fileInput").addEventListener("change",async e=>{
+ let f=e.target.files[0];if(!f)return;
+ let status=document.getElementById("uploadStatus");
+ try{
+  if(!f.name.toLowerCase().endsWith(".csv"))throw Error("Only CSV files are supported.");
+  if(f.size>5*1024*1024)throw Error("File exceeds the 5 MB demo limit.");
+  status.textContent="Reading file and calculating SHA-256…";
+  let buffer=await f.arrayBuffer(),hash=await sha256(buffer);
+  let text=new TextDecoder().decode(buffer),records=parseCSV(text);
+  let item={name:f.name,size:f.size,imported:new Date().toISOString(),sha256:hash,integrity:"Hash calculated",records};
+  evidence.push(item);analyse(item);
+  status.textContent="Imported "+f.name+" · "+records.length+" records processed.";
+  renderAll();
+ }catch(err){status.textContent="Import failed: "+err.message;}
+ e.target.value="";
+});
+function analyse(item){
+ let failed={};
+ item.records.forEach((r,i)=>{
+  let event=(r.event||r.action||r.message||"").toLowerCase();
+  if(event.includes("failed")||event.includes("failure")||event.includes("denied")){
+   let key=r.ip||r.user||"unknown";failed[key]=(failed[key]||0)+1;
+  }
+  let score=0,reasons=[];
+  let ip=r.ip||r.source_ip||r.destination_ip||"";
+  let domain=r.domain||r.hostname||"";
+  if(demoIOCs.includes(ip)||domain==="example.test"){score+=40;reasons.push("Exact match to a clearly labelled synthetic demo IOC (+40)");}
+  let path=(r.path||r.file_path||"").toLowerCase();
+  if(path.includes("\\startup\\")||path.includes("/startup/")||path.includes("run key")){score+=20;reasons.push("Persistence-related path or entry (+20)");}
+  if(event.includes("failed")||event.includes("failure")||event.includes("denied")){score+=15;reasons.push("Authentication failure event (+15)");}
+  if(path.includes("/tmp/")||path.includes("\\temp\\")){score+=10;reasons.push("Unusual temporary execution location (+10)");}
+  if(score>0){
+   let level=score>=70?"High":score>=40?"Medium":"Low";
+   findings.push({id:"F-"+(findings.length+1),priority:level,score,description:reasons.join("; "),record:r,source:item.name,index:i+2,status:"Needs Review",timestamp:r.timestamp||r.time||r.date||"Not supplied"});
+  }
+ });
+ Object.entries(failed).forEach(([key,count])=>{
+  if(count>=3)findings.push({id:"F-"+(findings.length+1),priority:"Medium",score:15,description:"Repeated authentication failures: "+count+" records for "+key+" (+15). Review surrounding activity.",record:{ip:key,event:"Repeated failed authentication"},source:item.name,index:"multiple",status:"Needs Review",timestamp:"Multiple timestamps"});
+ });
+ findings.forEach(f=>events.push({timestamp:f.timestamp,description:f.description,source:f.source,priority:f.priority}));
+}
+function renderAll(){
+ document.getElementById("evidenceCount").textContent=evidence.length;
+ document.getElementById("findingCount").textContent=findings.length;
+ document.getElementById("highCount").textContent=findings.filter(f=>f.priority==="High").length;
+ document.getElementById("reviewCount").textContent=findings.filter(f=>f.status==="Needs Review").length;
+ document.getElementById("evidenceRows").innerHTML=evidence.map(x=>`<tr><td>${esc(x.name)}</td><td>${(x.size/1024).toFixed(1)} KB</td><td>${new Date(x.imported).toLocaleString()}</td><td class="hash">${x.sha256}</td><td><span class="pill low">Hash calculated</span></td></tr>`).join("")||'<tr><td colspan="5" class="sub">No evidence files.</td></tr>';
+ document.getElementById("recent").innerHTML=findings.slice(-4).reverse().map(f=>`<p><span class="pill ${f.priority.toLowerCase()}">${f.priority}</span> &nbsp;${esc(f.description)}</p>`).join("")||"Upload a CSV file to begin analysis.";
+ let h=findings.filter(f=>f.priority==="High").length,m=findings.filter(f=>f.priority==="Medium").length,l=findings.filter(f=>f.priority==="Low").length;
+ document.getElementById("distribution").innerHTML=`<p class="red">● High: ${h}</p><p class="yellow">● Medium: ${m}</p><p class="green">● Low: ${l}</p>`;
+ renderFindings();
+ document.getElementById("timelineItems").innerHTML=events.length?[...events].sort((a,b)=>String(a.timestamp).localeCompare(String(b.timestamp))).map(x=>`<div class="event"><b>${esc(x.timestamp)}</b> <span class="pill ${x.priority.toLowerCase()}">${x.priority}</span><div>${esc(x.description)}</div><small>Source: ${esc(x.source)}</small></div>`).join(""):"No events yet.";
+}
+function renderFindings(){
+ let q=(document.getElementById("search")?.value||"").toLowerCase();
+ let list=findings.filter(f=>(f.description+f.source+JSON.stringify(f.record)).toLowerCase().includes(q));
+ document.getElementById("findingRows").innerHTML=list.map(f=>`<tr><td><span class="pill ${f.priority.toLowerCase()}">${f.priority}</span></td><td>${f.score}</td><td>${esc(f.description)}<div class="notice">${esc(JSON.stringify(f.record))}</div></td><td>${esc(f.source)}<br>Row ${f.index}</td><td>${esc(f.timestamp)}</td><td><select onchange="setStatus('${f.id}',this.value)"><option ${f.status==="Needs Review"?"selected":""}>Needs Review</option><option ${f.status==="Confirmed"?"selected":""}>Confirmed</option><option ${f.status==="Dismissed"?"selected":""}>Dismissed</option><option ${f.status==="False Positive"?"selected":""}>False Positive</option></select></td></tr>`).join("")||'<tr><td colspan="6" class="sub">No matching findings. Upload evidence or change your search.</td></tr>';
+}
+function setStatus(id,status){let f=findings.find(x=>x.id===id);if(f)f.status=status;renderAll();}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function report(){return {case:currentCase,generatedAt:new Date().toISOString(),tool:"TraceX Demo 1.0",evidence:evidence.map(({records,...x})=>x),findings,limitations:["CSV exports only; no RAW disk image parsing.","Synthetic demo IOC list only: 192.0.2.10, 198.51.100.23, example.test.","Rule-based triage scores are advisory and require human verification.","SHA-256 confirms byte identity at calculation time; it does not prove authenticity or maliciousness."]};}
+function download(name,data,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function exportJSON(){download("investigation-report.json",JSON.stringify(report(),null,2),"application/json");}
+function exportCSV(){
+ let cols=["id","priority","score","description","source","index","timestamp","status"];
+ let lines=[cols.join(",")].concat(findings.map(f=>cols.map(k=>'"'+String(f[k]??"").replace(/"/g,'""')+'"').join(",")));
+ download("investigation-findings.csv",lines.join("\n"),"text/csv");
+}
+renderAll();
+</script>
+</body>
+</html>
